@@ -120,4 +120,10 @@ export const entries: Entry[] = [
     title: "Message Batches API",
     note: "I used the Message Batches API in `scripts/batch-tag.mts` to ask Claude Haiku 5.5 for three tags for each of my 18 journal entries in a single batch, which costs 50% less than normal calls but runs asynchronously, so the script polls until the batch has ended. The results can come back in any order, so I gave each request a `custom_id` and matched results by that rather than by position. On the first run, 6 of the 18 results came back empty, and `scripts/batch-debug.mts` printed each result's `stop_reason`, content block types and `usage`, which showed adaptive thinking had used up the whole `max_tokens: 60` before any text was written. I raised `max_tokens` to 400 and added validation that flags any result with no tags along with its `stop_reason`, so a cut-off answer can't pass silently.",
   },
+  {
+    day: 20,
+    date: "2026-11-14",
+    title: "Files API and citations",
+    note: "I tried the Files API and citations together in `scripts/cite.mts`, which uploads `notes/claude-notes.md` once with `client.files.upload()` and then refers to it in a `document` block by its `file_id` instead of sending the contents again with each request. Uploaded files belong to the API key's workspace, so any key in that workspace can use the same `file_id`, but keys from other workspaces can't. With `citations: { enabled: true }` on the document, each text block in the reply carries citations pointing back to the source: `char_location` gives character offsets for plain text like my notes, and `page_location` gives page numbers for PDFs. Each citation also includes the quoted `cited_text`, which doesn't count toward output tokens, so I get the exact source passage for free. The script prints every answer with its quotes and character ranges, then deletes the uploaded file so it doesn't hang around.",
+  },
 ];

@@ -25,6 +25,12 @@ export default function Home() {
         >
           Ask →
         </Link>
+        <Link
+          href="/research"
+          className="inline-flex min-h-11 items-center font-medium text-indigo-600 hover:text-indigo-800"
+        >
+          Research →
+        </Link>
       </div>
     </main>
   );

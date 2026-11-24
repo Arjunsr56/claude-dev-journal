@@ -126,4 +126,10 @@ export const entries: Entry[] = [
     title: "Files API and citations",
     note: "I tried the Files API and citations together in `scripts/cite.mts`, which uploads `notes/claude-notes.md` once with `client.files.upload()` and then refers to it in a `document` block by its `file_id` instead of sending the contents again with each request. Uploaded files belong to the API key's workspace, so any key in that workspace can use the same `file_id`, but keys from other workspaces can't. With `citations: { enabled: true }` on the document, each text block in the reply carries citations pointing back to the source: `char_location` gives character offsets for plain text like my notes, and `page_location` gives page numbers for PDFs. Each citation also includes the quoted `cited_text`, which doesn't count toward output tokens, so I get the exact source passage for free. The script prints every answer with its quotes and character ranges, then deletes the uploaded file so it doesn't hang around.",
   },
+  {
+    day: 22,
+    date: "2026-11-21",
+    title: "Claude Agent SDK",
+    note: "I learned that the Agent SDK's `query()` runs the same agent loop as Claude Code from my own code, streaming messages back as the agent works, and that it ships with built-in tools like `Read`, `Edit`, `Bash`, `Glob` and `Grep` that I can use without writing them myself, plus custom tools I define for my own logic. I also learned to set `maxBudgetUsd` on `query()` so a run stops once it reaches a dollar limit, which keeps an agent from spending more than I intended.",
+  },
 ];

@@ -55,3 +55,4 @@ The routine tracker at [`/tracker`](http://localhost:3000/tracker) is a daily ch
 | 18  | 2026-11-13 | Token counting, rate limits and cost estimation |
 | 19  | 2026-11-14 | Message Batches API                        |
 | 20  | 2026-11-14 | Files API and citations                    |
+| 22  | 2026-11-21 | Claude Agent SDK                           |

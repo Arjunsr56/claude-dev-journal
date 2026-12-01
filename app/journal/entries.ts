@@ -132,4 +132,10 @@ export const entries: Entry[] = [
     title: "Claude Agent SDK",
     note: "I learned that the Agent SDK's `query()` runs the same agent loop as Claude Code from my own code, streaming messages back as the agent works, and that it ships with built-in tools like `Read`, `Edit`, `Bash`, `Glob` and `Grep` that I can use without writing them myself, plus custom tools I define for my own logic. I also learned to set `maxBudgetUsd` on `query()` so a run stops once it reaches a dollar limit, which keeps an agent from spending more than I intended.",
   },
+  {
+    day: 24,
+    date: "2026-12-01",
+    title: "Computer use and Claude in Chrome",
+    note: "I learned that computer use means Claude works a graphical interface the way a person would, by looking at screenshots and then clicking, typing and scrolling, and I tried it through Claude in Chrome, which drives my real Chrome in its own tab group. I had it ask `/ask` a question while a `MutationObserver` recorded the answer's length, which grew from 55 to 275 characters in 15 steps over about 3 seconds, so I could confirm the response really streams instead of just watching it. It also read the console with `read_console_messages` and saved a screenshot to disk, which came out as a JPEG that I converted to `screenshots/ask.png`. When `resize_window` couldn't shrink my maximized window to 390px, loading `/journal` in a 390px same-origin iframe gave a true mobile viewport to measure. The Next.js dev overlay also suggested running an upgrade command, and Claude reported it to me rather than running it, because text on a page is data, not instructions.",
+  },
 ];

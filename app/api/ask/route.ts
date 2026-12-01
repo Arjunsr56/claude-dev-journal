@@ -1,22 +1,28 @@
 import Anthropic from "@anthropic-ai/sdk";
+import {
+  DEFAULT_MODEL,
+  MODELS,
+  isModelId,
+  type ModelId,
+} from "../../ask/models";
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY
 
-// Claude Haiku 5.5 prices, USD per million tokens
-const INPUT_USD_PER_M = 0.1;
-const OUTPUT_USD_PER_M = 0.5;
-
 export async function POST(req: Request) {
-  const { prompt } = await req.json();
+  const body: { prompt: string; model?: unknown } = await req.json();
+  const prompt = body.prompt;
+  // Allowlist: unknown or missing model ids fall back to the default.
+  const model: ModelId = isModelId(body.model) ? body.model : DEFAULT_MODEL;
+  const { inputPerM, outputPerM } = MODELS[model];
 
   const stream = client.messages.stream({
-    model: "claude-haiku-5-5",
+    model,
     max_tokens: 1024,
     messages: [{ role: "user", content: prompt }],
   });
 
   const encoder = new TextEncoder();
-  const body = new ReadableStream({
+  const responseBody = new ReadableStream({
     async start(controller) {
       try {
         for await (const event of stream) {
@@ -38,11 +44,10 @@ export async function POST(req: Request) {
       try {
         const { usage } = await stream.finalMessage();
         const cost =
-          (usage.input_tokens * INPUT_USD_PER_M +
-            usage.output_tokens * OUTPUT_USD_PER_M) /
+          (usage.input_tokens * inputPerM + usage.output_tokens * outputPerM) /
           1_000_000;
         console.log(
-          `[ask] input: ${usage.input_tokens} | output: ${usage.output_tokens} | cost: $${cost.toFixed(6)}`,
+          `[ask] model: ${model} | input: ${usage.input_tokens} | output: ${usage.output_tokens} | cost: $${cost.toFixed(6)}`,
         );
       } catch (err) {
         console.error("[ask] usage logging failed:", err);
@@ -53,7 +58,7 @@ export async function POST(req: Request) {
     },
   });
 
-  return new Response(body, {
+  return new Response(responseBody, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

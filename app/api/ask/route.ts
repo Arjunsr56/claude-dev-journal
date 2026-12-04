@@ -1,23 +1,26 @@
 import Anthropic from "@anthropic-ai/sdk";
-import {
-  DEFAULT_MODEL,
-  MODELS,
-  isModelId,
-  type ModelId,
-} from "../../ask/models";
+import { MODELS, type ModelId } from "../../ask/models";
+import { ASK_SYSTEM } from "@/lib/ask-prompt";
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY
 
+// Pinned: the route always uses Haiku 5.5, whatever model the client sends.
+const MODEL: ModelId = "claude-haiku-5-5";
+const MAX_TOKENS = 400;
+// USD per million tokens. These Haiku 5.5 rates cover prompts up to 100K tokens.
+const { inputPerM, outputPerM } = MODELS[MODEL];
+
 export async function POST(req: Request) {
-  const body: { prompt: string; model?: unknown } = await req.json();
+  const body: { prompt: string } = await req.json();
   const prompt = body.prompt;
-  // Allowlist: unknown or missing model ids fall back to the default.
-  const model: ModelId = isModelId(body.model) ? body.model : DEFAULT_MODEL;
-  const { inputPerM, outputPerM } = MODELS[model];
+
+  const t0 = performance.now();
+  let ttftMs: number | null = null;
 
   const stream = client.messages.stream({
-    model,
-    max_tokens: 1024,
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
+    system: ASK_SYSTEM,
     messages: [{ role: "user", content: prompt }],
   });
 
@@ -30,6 +33,7 @@ export async function POST(req: Request) {
             event.type === "content_block_delta" &&
             event.delta.type === "text_delta"
           ) {
+            if (ttftMs === null) ttftMs = performance.now() - t0;
             controller.enqueue(encoder.encode(event.delta.text));
           }
         }
@@ -42,15 +46,19 @@ export async function POST(req: Request) {
       // Logging only: runs after the client's stream is closed, so it can't
       // change or delay the response.
       try {
-        const { usage } = await stream.finalMessage();
+        const msg = await stream.finalMessage();
+        const totalMs = performance.now() - t0;
+        const { input_tokens, output_tokens } = msg.usage;
         const cost =
-          (usage.input_tokens * inputPerM + usage.output_tokens * outputPerM) /
-          1_000_000;
+          (input_tokens * inputPerM + output_tokens * outputPerM) / 1_000_000;
         console.log(
-          `[ask] model: ${model} | input: ${usage.input_tokens} | output: ${usage.output_tokens} | cost: $${cost.toFixed(6)}`,
+          `[ask] model: ${MODEL} | ttft: ${ttftMs === null ? "n/a" : Math.round(ttftMs)}ms` +
+            ` | total: ${Math.round(totalMs)}ms | input: ${input_tokens}` +
+            ` | output: ${output_tokens} | stop: ${msg.stop_reason}` +
+            ` | cost: $${cost.toFixed(6)}`,
         );
       } catch (err) {
-        console.error("[ask] usage logging failed:", err);
+        console.error("[ask] metrics logging failed:", err);
       }
     },
     cancel() {
